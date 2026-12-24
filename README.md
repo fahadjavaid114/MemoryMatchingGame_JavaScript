@@ -1,8 +1,8 @@
 # Memory Matching Game
 
-A browser-based memory matching exercise using HTML, CSS and JavaScript. The original jQuery version is preserved in this repository; the standalone `index.html` entry point runs without external dependencies.
+**Live demo:** [https://fahadjavaid114.github.io/MemoryMatchingGame_JavaScript/](https://fahadjavaid114.github.io/MemoryMatchingGame_JavaScript/)
 
-**Live demo:** [Open on GitHub Pages](https://fahadjavaid114.github.io/MemoryMatchingGame_JavaScript/)
+A browser-based memory matching exercise using HTML, CSS and JavaScript. The original jQuery version is preserved in this repository; the standalone `index.html` entry point runs without external dependencies.
 
 ## How to play
 
@@ -10,7 +10,14 @@ A browser-based memory matching exercise using HTML, CSS and JavaScript. The ori
 2. Matching cards remain face-up. An incorrect pair flips back after one second.
 3. Find all eight pairs while tracking moves and time.
 
-## Run locally
+## Local run setup
+
+Clone the repository (or download its ZIP and open the extracted folder):
+
+```sh
+git clone https://github.com/fahadjavaid114/MemoryMatchingGame_JavaScript.git
+cd MemoryMatchingGame_JavaScript
+```
 
 Open `index.html` in a modern browser. This version uses visual match feedback only, so no audio files or external libraries need to be served. The original project and its two existing sound files remain unchanged in the source repository; the online demo does not publish those assets.
 
