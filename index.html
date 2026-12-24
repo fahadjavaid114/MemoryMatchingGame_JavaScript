@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Memory Matching Game</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+    
+
+
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 30px;
+        }
+
+        .card {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1;
+            margin: 0;
+            border: none;
+            background-color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: clamp(1rem, 9vw, 40px);
+            color: #fff;
+            cursor: pointer;
+            border-radius: 8px;
+            user-select: none;
+            transition: background-color 0.3s ease;
+        }
+        
+        .card.flipped {
+            background-color: #fff;
+            color: #333;
+        }
+
+        #gameBoard {
+            width: min(400px, 100%);
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .card:focus-visible { outline: 3px solid #1467bd; outline-offset: 2px; }
+        #feedback { min-height: 1.5em; text-align: center; }
+        @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+        #winMessage {
+            display: none;
+            color: green;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+
+
+<body>
+
+    <div id="gameHeader" style="text-align: center;">
+        <h2>Memory Matching Game</h2>
+        <p>Moves: <span id="moves">0</span></p>
+        <p>Time: <span id="timer">0</span> seconds</p>
+    </div>
+    
+    <p>Find all eight matching pairs. This web demo uses visual feedback only.</p>
+    <div id="gameBoard"></div>
+    <p id="feedback" role="status" aria-live="polite"></p>
+    
+    <div id="winMessage">
+        <h2>You Win!</h2>
+    </div>
+    
+    <script>
+        // Browser-only adaptation of the original game's state machine.
+        const icons = ['🚀', '🛸', '🌍', '🌙', '⭐', '💻', '🔋', '💡'];
+        const symbols = icons.concat(icons);
+        for (let i = symbols.length - 1; i > 0; --i) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [symbols[i], symbols[j]] = [symbols[j], symbols[i]];
+        }
+
+        const board = document.querySelector('#gameBoard');
+        const feedback = document.querySelector('#feedback');
+        let firstCard = null, secondCard = null, lockBoard = false;
+        let moves = 0, matches = 0, timer = 0, timerInterval;
+
+        for (const [index, symbol] of symbols.entries()) {
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'card';
+            card.dataset.symbol = symbol;
+            card.setAttribute('aria-label', 'Card ' + (index + 1) + ', hidden');
+            card.addEventListener('click', () => flip(card, index));
+            board.appendChild(card);
+        }
+
+        function hide(card) {
+            card.classList.remove('flipped');
+            card.textContent = '';
+            card.setAttribute('aria-label', 'Card ' + (Array.from(board.children).indexOf(card) + 1) + ', hidden');
+        }
+
+        function flip(card, index) {
+            if (lockBoard || card.classList.contains('flipped') || matches === 8) return;
+            if (timerInterval === undefined) {
+                timerInterval = setInterval(() => {
+                    document.querySelector('#timer').textContent = ++timer;
+                }, 1000);
+            }
+            card.classList.add('flipped');
+            card.textContent = card.dataset.symbol;
+            card.setAttribute('aria-label', 'Card ' + (index + 1) + ', ' + card.dataset.symbol);
+            if (!firstCard) {
+                firstCard = card;
+                feedback.textContent = 'Choose another card.';
+                return;
+            }
+            secondCard = card;
+            document.querySelector('#moves').textContent = ++moves;
+            lockBoard = true;
+            if (firstCard.dataset.symbol === secondCard.dataset.symbol) {
+                firstCard.disabled = secondCard.disabled = true;
+                firstCard = secondCard = null;
+                lockBoard = false;
+                feedback.textContent = 'Match!';
+                if (++matches === 8) {
+                    clearInterval(timerInterval);
+                    document.querySelector('#winMessage').style.display = 'block';
+                    feedback.textContent = 'All eight pairs matched!';
+                }
+            } else {
+                feedback.textContent = 'Not a match. Try again!';
+                setTimeout(() => {
+                    hide(firstCard);
+                    hide(secondCard);
+                    firstCard = secondCard = null;
+                    lockBoard = false;
+                }, 1000);
+            }
+        }
+    </script>
+</body>
+</html>
