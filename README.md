@@ -2,6 +2,8 @@
 
 A browser-based memory matching exercise using HTML, CSS and JavaScript. The original jQuery version is preserved in this repository; the standalone `index.html` entry point runs without external dependencies.
 
+**Live demo:** [Open on GitHub Pages](https://fahadjavaid114.github.io/MemoryMatchingGame_JavaScript/)
+
 ## How to play
 
 1. Flip two cards to reveal their symbols.
@@ -15,3 +17,7 @@ Open `index.html` in a modern browser. This version uses visual match feedback o
 ## Technologies
 
 HTML, CSS, JavaScript, DOM events, game-state management and browser timers.
+
+## GitHub Pages deployment
+
+The separate `gh-pages` branch contains only the reviewed standalone website and `.nojekyll`. Update the published copy when the source entry point changes.
